@@ -25,13 +25,13 @@ public class AuthService {
     public LoginResponse login(LoginRequest request) {
         User user = userMapper.selectByUsername(request.getUsername());
         if (user == null) {
-            throw new BusinessException("用户名或密码错误");
+            throw new BusinessException(401, "用户名或密码错误");
         }
         if (user.getStatus() != 1) {
-            throw new BusinessException("账号已被禁用");
+            throw new BusinessException(401, "账号已被禁用");
         }
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new BusinessException("用户名或密码错误");
+            throw new BusinessException(401, "用户名或密码错误");
         }
 
         String token = tokenProvider.generateToken(user.getId(), user.getUsername(), user.getRoleCode());
@@ -57,7 +57,7 @@ public class AuthService {
         User user = userMapper.selectById(userId);
         
         if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
-            throw new BusinessException("原密码错误");
+            throw new BusinessException(400, "原密码错误");
         }
         
         User updateUser = new User();
